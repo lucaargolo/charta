@@ -46,18 +46,21 @@ public class CardSlot<G extends Game<G, M>, M extends AbstractCardMenu<G, M>> {
 
     public final boolean insertCards(GameSlot collection, int index) {
         GameSlot slot = this.getSlot();
-        return index == -1 ? slot.addAll(collection) : slot.addAll(!slot.isEmpty() ? (index + 1) % (slot.size() + 1) : 0, collection);
+        return index == -1 ? slot.addAll(collection) : slot.addAll(!slot.isEmpty() ? Math.floorMod(index + 1, slot.size() + 1) : 0, collection);
     }
 
     public final List<Card> removeCards(int index) {
         GameSlot slot = this.getSlot();
+        if(slot.isEmpty()) {
+            return List.of();
+        }
         if(slot.removeAll()) {
             if (index == -1) {
                 List<Card> cards = slot.stream().toList();
                 slot.clear();
                 return cards;
             } else {
-                int i = !slot.isEmpty() ? index % slot.size() : 0;
+                int i = Math.floorMod(index, slot.size());
                 List<Card> cards = new ArrayList<>();
                 while (i < slot.size()) {
                     cards.add(slot.remove(i));
@@ -65,7 +68,7 @@ public class CardSlot<G extends Game<G, M>, M extends AbstractCardMenu<G, M>> {
                 return cards;
             }
         }else{
-            Card card = index == -1 ? slot.removeLast() : slot.remove(!slot.isEmpty() ? index % slot.size() : 0);
+            Card card = index == -1 ? slot.removeLast() : slot.remove(Math.floorMod(index, slot.size()));
             return List.of(card);
         }
     }
@@ -92,7 +95,8 @@ public class CardSlot<G extends Game<G, M>, M extends AbstractCardMenu<G, M>> {
     }
 
     public final boolean canRemoveCard(CardPlayer player, int index) {
-        return this.game.isGameReady() && !this.game.isGameOver() && getSlot().canRemoveCard(player, index);
+        GameSlot slot = getSlot();
+        return this.game.isGameReady() && !this.game.isGameOver() && !slot.isEmpty() && slot.canRemoveCard(player, index);
     }
 
     public Type getType() {
@@ -141,4 +145,3 @@ public class CardSlot<G extends Game<G, M>, M extends AbstractCardMenu<G, M>> {
     }
 
 }
-
