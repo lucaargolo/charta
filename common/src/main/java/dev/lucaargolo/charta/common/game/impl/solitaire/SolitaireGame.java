@@ -111,7 +111,7 @@ public class SolitaireGame extends Game<SolitaireGame, SolitaireMenu> {
             GameSlot slot = addSlot(new GameSlot(new LinkedList<>(), leftX + (CardImage.WIDTH + 5)*(3+i++), topY, 0f, 0f) {
                 @Override
                 public boolean canRemoveCard(CardPlayer player, int index) {
-                    return index == size()-1 || index == -1;
+                    return super.canRemoveCard(player, index) && (index == size()-1 || index == -1);
                 }
 
                 @Override
@@ -157,8 +157,14 @@ public class SolitaireGame extends Game<SolitaireGame, SolitaireMenu> {
             GameSlot slot = addSlot(new GameSlot(new LinkedList<>(), leftX + CardImage.WIDTH + (CardImage.WIDTH + 5)*i, topY + 5f + CardImage.HEIGHT - (CardImage.HEIGHT*1.5f), 0f, 180f, Direction.NORTH, CardImage.HEIGHT*3, false)  {
                 @Override
                 public boolean canRemoveCard(CardPlayer player, int index) {
+                    if(!super.canRemoveCard(player, index)) {
+                        return false;
+                    }
                     if(index == -1) {
                         return this.size() == 1;
+                    }
+                    if(index < 0 || index >= this.size()) {
+                        return false;
                     }
                     Card last = null;
                     for(int i = index; i < this.size(); i++) {

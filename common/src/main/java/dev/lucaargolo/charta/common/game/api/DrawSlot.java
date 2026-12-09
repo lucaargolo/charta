@@ -25,7 +25,7 @@ public class DrawSlot extends GameSlot {
 
     @Override
     public boolean canRemoveCard(CardPlayer player, int index) {
-        return !draw && player == this.game.getCurrentPlayer() && canDraw.get();
+        return super.canRemoveCard(player, index) && !draw && player == this.game.getCurrentPlayer() && canDraw.get();
     }
 
     @Override

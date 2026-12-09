@@ -34,14 +34,19 @@ public record CardContainerSlotClickPayload(int containerId, int slotId, int car
     public static void handleServer(CardContainerSlotClickPayload payload, ServerPlayer player, Executor executor) {
         executor.execute(() -> {
             if(player instanceof LivingEntityMixed mixed && player.containerMenu instanceof AbstractCardMenu<?, ?> cardMenu && cardMenu.containerId == payload.containerId) {
+                if(payload.slotId < 0 || payload.slotId >= cardMenu.cardSlots.size()) {
+                    return;
+                }
                 CardPlayer cardPlayer = mixed.charta_getCardPlayer();
                 CardSlot<?, ?> slot = cardMenu.getCardSlot(payload.slotId);
                 GameSlot carriedCards = cardMenu.getCarriedCards();
                 if(carriedCards.isEmpty() && slot.canRemoveCard(cardPlayer, payload.cardId)) {
                     slot.preUpdate();
                     List<Card> cards = slot.removeCards(payload.cardId);
-                    cardMenu.setCarriedCards(new GameSlot(cards));
-                    slot.onRemove(cardPlayer, cards, payload.cardId);
+                    if(!cards.isEmpty()) {
+                        cardMenu.setCarriedCards(new GameSlot(cards));
+                        slot.onRemove(cardPlayer, cards, payload.cardId);
+                    }
                     slot.postUpdate();
                 }else if(!carriedCards.isEmpty() && slot.canInsertCard(cardPlayer, carriedCards.stream().toList(), payload.cardId) && slot.insertCards(carriedCards, payload.cardId)) {
                     slot.preUpdate();
